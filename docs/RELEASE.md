@@ -56,49 +56,39 @@ commit across the same open, edit and save sequence on both builds.
 Small text buffers start with as little as 128 bytes of growth space. Large
 buffers keep up to 64 KiB so the first edits can avoid copying the file.
 
-## Publishing a manual update
+## Publishing a release
 
-Use a new version in `Cargo.toml` and `Cargo.lock` for every release. Merge the
-change through a pull request and wait for CI on `main`. From a clean Windows
-checkout with Git, Cargo and GitHub CLI signed in, run the readiness check,
-then publish explicitly.
+1. Bump the version in `Cargo.toml` and `Cargo.lock` in a pull request.
+2. Merge the pull request and wait for CI on `main` to pass.
+3. Open **Actions > Release > Run workflow** on GitHub. Select `main` and run it.
 
-```powershell
-git switch main
-git pull --ff-only
-.\scripts\publish-release.ps1
-.\scripts\publish-release.ps1 -Publish
-```
+The workflow reads the version from the build, creates a matching GitHub
+release and attaches the installer, update manifest, portable ZIP and ZIP
+checksum. Versions with a suffix such as `-beta.7` are marked as prereleases.
+An existing release version cannot be reused.
 
-The command tags the exact tested commit. GitHub Actions builds the x64
-installer, matching JSON, portable ZIP and ZIP checksum. A version containing
-a hyphen becomes a GitHub prerelease. The manual update feed offers that
-version to **everyone** who checks for updates, including users on stable builds.
+The update server checks for published GitHub releases every five minutes.
+It verifies the release, version, manifest and installer before offering the
+update. It checks the public download first, then both feeds. If verification
+fails, the previous version stays available. The server never runs the installer.
 
-The command downloads the installer and JSON and checks both against GitHub's
-SHA-256 digests. It invokes a private deployment script on the maintainer's
-machine at `%LOCALAPPDATA%\notepad-rs\release\publish-cdn.ps1`, or the path
-passed to `-Publisher`. The script receives `-Directory`, `-Version` and
-`-Sha256`. Keep deployment configuration outside this repository. The publisher
-must verify the versioned download first, update the two manifests last,
-roll back on verification failure, and throw on error. The release command
-checks both public feeds and downloads the installer again before reporting success.
+**Publishing a beta offers it to everyone who checks for updates.**
+To test a build privately, use the local packaging steps above.
 
-If deployment fails after publication, rerun the command on the same commit.
-It reuses the existing release. Never move a published tag or replace its
-installer. For local packaging without uploading, use the build instructions above.
+## How the editor checks for updates
 
-The installer generates the matching manifest, for example
+The editor checks for updates only when you choose **Check for Updates** in
+the **File** menu. If a newer version is available, you can open the download
+in your browser and run setup yourself.
+
+The editor reads [the update feed](https://cdn.phoenixxlabs.com/notepad-rs/latest.json).
+If that address returns HTTP 404, the editor tries [the backup feed](https://phoenixxlabs.com/latest.json) once.
+Both feeds must return JSON directly, without redirects, in at most 64 KiB.
 
 ```json
 {"version":"0.3.1-beta.7","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.7/notepad-rs-setup.exe","notes":""}
 ```
 
-Only **File â†’ Check for Updates** starts the networking helper. It expects
-HTTP 200 directly, without redirects, and at most 64 KiB. Only an HTTP 404
-from the CDN triggers a single fallback to `https://phoenixxlabs.com/latest.json`.
-A newer semantic version prompts before opening the download in the browser.
-Download URLs must be under `https://cdn.phoenixxlabs.com/notepad-rs/` and
-contain plain path segments. The fallback also accepts the exact project
-release page `https://github.com/phoenixxlabs/notepad-rs/releases/latest`.
-Release notes are optional. The user runs setup manually.
+Release notes are optional. The installer URL must point to the project's
+CDN directory. The backup feed can also link to the exact
+[GitHub release page](https://github.com/phoenixxlabs/notepad-rs/releases/latest).
