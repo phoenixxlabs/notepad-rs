@@ -58,9 +58,14 @@ buffers keep up to 64 KiB so the first edits can avoid copying the file.
 
 ## Publishing a release
 
-1. Bump the version in `Cargo.toml` and `Cargo.lock` in a pull request.
-2. Merge the pull request and wait for CI on `main` to pass.
-3. Open **Actions > Release > Run workflow** on GitHub. Select `main` and run it.
+Bump the version in `Cargo.toml` and `Cargo.lock` in a pull request.
+After the merge, GitHub automatically runs **Release** when CI passes on
+`main`. The workflow skips versions that already have a tag. It also skips
+outdated commits if another change has landed in the meantime.
+
+There is no separate publish command. For changes that should stay in
+development, leave the version unchanged. To retry a failed build before
+a tag exists, rerun the failed Release job in GitHub Actions.
 
 The workflow reads the version from the build, creates a matching GitHub
 release and attaches the installer, update manifest, portable ZIP and ZIP
