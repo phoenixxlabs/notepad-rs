@@ -66,7 +66,7 @@ first at the manifest's versioned URL, then publish the UTF-8 JSON at
 public directory structure in `dist/cdn/notepad-rs/` without uploading it.
 
 ```json
-{"version":"0.3.1-beta.6","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.6/notepad-rs-setup.exe","notes":""}
+{"version":"0.3.1-beta.7","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.7/notepad-rs-setup.exe","notes":""}
 ```
 
 Only **File → Check for Updates** starts the networking helper. It expects
