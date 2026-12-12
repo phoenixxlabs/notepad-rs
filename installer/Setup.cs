@@ -14,7 +14,7 @@ internal class SetupWindow
 {
     readonly Window window;
     readonly Button primary, cancel, remove;
-    readonly CheckBox launch, integration;
+    readonly CheckBox launch;
     bool removing, busy, done;
 
     T Find<T>(string name) { return (T)window.FindName(name); }
@@ -45,7 +45,8 @@ internal class SetupWindow
         cancel=Find<Button>("Cancel");
         remove=Find<Button>("Remove");
         launch=Find<CheckBox>("Launch");
-        integration=Find<CheckBox>("Integration");
+        Find<Button>("Types").Click+=delegate { OpenEditor("--default-apps"); };
+        Find<Button>("WindowsNotepad").Click+=delegate { OpenEditor("--windows-notepad"); };
         bool installed=Install.Installed;
         Text("Version","Version "+Install.Version+"\nWindows x64");
         Text("Location",Install.Root);
@@ -70,16 +71,17 @@ internal class SetupWindow
         remove.Click+=delegate{ConfirmRemoval();};
         primary.Click+=delegate{
             if (!done) { Begin(); return; }
-            if (!removing) {
-                try {
-                    if (integration.IsChecked==true) Install.Open("--setup");
-                    if (launch.IsChecked==true) Install.Open("");
-                } catch(Exception e) { MessageBox.Show(window,e.Message,"Open notepad-rs"); }
-            }
+            if (!removing && launch.IsChecked==true) OpenEditor("");
             window.Close();
         };
         if(uninstall) ConfirmRemoval();
     }
+    void OpenEditor(string arguments)
+    {
+        try { Install.Open(arguments); }
+        catch(Exception e) { MessageBox.Show(window,e.Message,"Open notepad-rs"); }
+    }
+
     void Status(string heading,string intro,string message)
     {
         Text("Heading",heading);Text("Intro",intro);Text("Message",message);
@@ -113,8 +115,14 @@ internal class SetupWindow
                     return;
                 }
                 done=true;
-                Status(removing?"notepad-rs removed":"notepad-rs is ready",removing?"Your settings are still available.":"Open notepad-rs from your Start menu.",
-                    removing?"You can close setup now.":"Run setup again to repair or uninstall notepad-rs.");
+                if (removing) {
+                    Status("notepad-rs removed","Your notes and settings are still available.","You can close setup now.");
+                } else {
+                    Status("notepad-rs is ready",launch.IsChecked==true
+                        ? "Click Finish to open notepad-rs."
+                        : "Open notepad-rs from your Start menu.","Optional Windows settings");
+                    Find<StackPanel>("WindowsOptions").Visibility=Visibility.Visible;
+                }
                 primary.Content=removing?"Close":"Finish";
                 cancel.Visibility=Visibility.Collapsed;
             }));

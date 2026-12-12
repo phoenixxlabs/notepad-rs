@@ -26,6 +26,8 @@ try {
     if (!(Test-Path $link) -or !(Test-Path $key)) { throw 'Missing shortcut or registration' }
     if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Install mismatch' }
     Invoke-SetupTest ('--preview "{0}\manage.png"' -f $box)
+    & powershell.exe -NoProfile -NonInteractive -STA -File "$PSScriptRoot\test-setup-window.ps1" -Setup $setup
+    if ($LASTEXITCODE) { throw 'Setup window test failed' }
     Set-Content -LiteralPath $exe -Value 'repair'
     Invoke-SetupTest '--quiet'
     if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Repair mismatch' }

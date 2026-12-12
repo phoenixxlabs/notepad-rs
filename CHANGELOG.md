@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1-beta.9] - 2026-12-12
+
+### Fixed
+
+- Finishing installation or repair no longer opens a second setup window.
+  File associations and Windows Notepad settings are separate actions on
+  the completion screen. Existing choices are kept unless you change them.
+
 ## [0.3.1-beta.8] - 2026-12-12
 
 ### Changed

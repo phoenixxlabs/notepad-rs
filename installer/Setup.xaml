@@ -89,16 +89,20 @@
           <StackPanel><TextBlock FontWeight="SemiBold">Open notepad-rs when I finish</TextBlock>
           <TextBlock FontSize="13" Foreground="#555C70" Margin="0,4,0,0">Pick up where you left off.</TextBlock></StackPanel>
         </CheckBox>
-        <CheckBox Name="Integration" Margin="0,10,0,0" AutomationProperties.Name="Show Windows integration options">
-          <StackPanel><TextBlock FontWeight="SemiBold">Show Windows integration options</TextBlock>
-          <TextBlock FontSize="13" Foreground="#555C70" Margin="0,4,0,0">Choose file types or replace Windows Notepad.</TextBlock></StackPanel>
-        </CheckBox>
+        <TextBlock Margin="1,16,0,0" TextWrapping="Wrap" Foreground="#555C70" LineHeight="21">You can choose file types and Windows Notepad settings after installation. Your current choices will stay in place.</TextBlock>
         <TextBlock Margin="1,22,0,5" Foreground="#4B5165" FontWeight="SemiBold" FontSize="13">Install location</TextBlock>
         <TextBlock Name="Location" Margin="1,0" Foreground="#50576F" FontFamily="Consolas" FontSize="13" TextTrimming="CharacterEllipsis"/>
         <TextBlock FontSize="13" Foreground="#555C70" Margin="0,19,0,0">Free for non-commercial use.  <Hyperlink Name="Terms" Foreground="#5140C4">View licences</Hyperlink></TextBlock>
       </StackPanel>
       <StackPanel Grid.Row="1" Name="Status" Visibility="Collapsed" VerticalAlignment="Center">
         <TextBlock Name="Message" FontSize="16" LineHeight="25" TextWrapping="Wrap" Foreground="#51586D"/>
+        <StackPanel Name="WindowsOptions" Visibility="Collapsed" Margin="0,20,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Button Name="Types" Content="Choose file types" Margin="0,0,10,0"/>
+            <Button Name="WindowsNotepad" Content="Windows Notepad&#x2026;"/>
+          </StackPanel>
+          <TextBlock Margin="0,12,0,0" Foreground="#555C70" TextWrapping="Wrap" LineHeight="21">Keep your settings by clicking Finish. Replacing or restoring Windows Notepad requires administrator approval.</TextBlock>
+        </StackPanel>
         <ProgressBar Name="Progress" Margin="0,24,0,0" Height="5" Foreground="#5446DA" IsIndeterminate="True"/>
       </StackPanel>
       <DockPanel Grid.Row="2" LastChildFill="False">
