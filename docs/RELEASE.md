@@ -10,9 +10,10 @@ rustup toolchain install nightly --profile minimal --component rust-src
 .\scripts\make-setup.ps1
 ```
 
-The script builds the editor, then copies it to `dist\notepad-rs-setup.exe`.
-A filename containing `setup` opens the installation dialog. Use
-`-NoBuild` only when the release binary already matches the current source.
+The script builds the native editor, then uses the Windows .NET Framework
+C# compiler and WPF to package the editor, icon and licences into
+`dist/notepad-rs-setup.exe`. The ZIP contains the standalone editor.
+Use `-NoBuild` only when the release binary already matches the current source.
 
 ## Packaging and checks
 
@@ -91,7 +92,7 @@ If that address returns HTTP 404, the editor tries [the backup feed](https://pho
 Both feeds must return JSON directly, without redirects, in at most 64 KiB.
 
 ```json
-{"version":"0.3.1-beta.7","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.7/notepad-rs-setup.exe","notes":""}
+{"version":"0.3.1-beta.8","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.8/notepad-rs-setup.exe","notes":""}
 ```
 
 Release notes are optional. The installer URL must point to the project's

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1-beta.8] - 2026-12-12
+
+### Changed
+
+- The x64 installer now uses the wt-rs setup layout for installation, repair
+  and removal. It includes both licences and optional Windows integration.
+- The portable ZIP still contains the native editor. Its built-in setup
+  dialog remains available without .NET Framework.
+
+## [0.3.1-beta.7]
+
 ### Repository and documentation
 
 - Point the official fallback release link and build guides to the new repository.

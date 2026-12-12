@@ -52,7 +52,9 @@ jobs:
         if: steps.version.outputs.tag
         env:
           CARGO_NET_RETRY: 4
-        run: ./scripts/make-setup.ps1
+        run: |
+          ./scripts/make-setup.ps1
+          ./scripts/test-setup.ps1
       - name: Package the tested commit and check main again
         if: steps.version.outputs.tag
         shell: pwsh

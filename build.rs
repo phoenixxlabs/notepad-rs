@@ -25,6 +25,9 @@ fn main() {
     group.extend(0u16.to_le_bytes());
     group.extend(1u16.to_le_bytes());
     group.extend((sizes.len() as u16).to_le_bytes());
+    // The standalone installer uses the same images in ICO format.
+    let mut ico = group.clone();
+    let mut pixels = Vec::new();
     for (i, &s) in sizes.iter().enumerate() {
         let dib = icon_image(s);
         let id = (i + 1) as u16;
@@ -34,9 +37,14 @@ fn main() {
         group.extend(1u16.to_le_bytes());
         group.extend(32u16.to_le_bytes());
         group.extend((dib.len() as u32).to_le_bytes());
+        ico.extend_from_slice(&group[group.len() - 12..]);
+        ico.extend(((6 + sizes.len() * 16 + pixels.len()) as u32).to_le_bytes());
+        pixels.extend_from_slice(&dib);
         group.extend(id.to_le_bytes());
         entry(&mut res, RT_ICON, id, &dib, 0x1010);
     }
+    ico.extend(pixels);
+    fs::write(out.join("notepad.ico"), ico).unwrap();
     entry(&mut res, RT_GROUP_ICON, 1, &group, 0x1030);
     let manifest = fs::read("notepad.manifest").unwrap();
     entry(&mut res, RT_MANIFEST, 1, &manifest, 0x1030);

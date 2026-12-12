@@ -16,13 +16,19 @@ These targets need testing on their respective operating systems.
 
 ## Installation
 
-notepad-rs is a single executable with no dependencies (the C runtime is linked in, so nothing
-has to be installed first), and it is its own installer.
+The editor is a single native executable. The separate x64 setup window uses
+.NET Framework 4 or later. On systems without it, extract the portable ZIP
+and run `notepad-rs.exe --setup` for the built-in Windows dialog.
 
-**With the setup window.** Run `notepad-rs-setup.exe`. It is the same program under a name with
-`setup` in it: started that way it opens a small window instead of the editor.
+**With the setup window.** Run `notepad-rs-setup.exe` and choose **Install** or
+**Update or repair**. Setup adds a Start menu shortcut for this account.
+Select **Open notepad-rs when I finish** to launch the editor with **Finish**.
+Select **Show Windows integration options** to open the native dialog after
+installation. Neither file associations nor Windows Notepad are changed automatically.
 
-- **Install** puts notepad-rs in your Start menu. No administrator is needed.
+**In the native dialog** (`notepad-rs.exe --setup`)
+
+- **Install** adds the editor to your Start menu without administrator access.
 - **Replace Windows Notepad** makes `Win+R → notepad` and every program that starts `notepad.exe`
   open notepad-rs (Windows asks for an administrator for this one). The same button then reads
   **Put Windows Notepad back**.
