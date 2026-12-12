@@ -92,7 +92,7 @@ If that address returns HTTP 404, the editor tries [the backup feed](https://pho
 Both feeds must return JSON directly, without redirects, in at most 64 KiB.
 
 ```json
-{"version":"0.3.1-beta.8","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.8/notepad-rs-setup.exe","notes":""}
+{"version":"0.3.1-beta.9","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.9/notepad-rs-setup.exe","notes":""}
 ```
 
 Release notes are optional. The installer URL must point to the project's

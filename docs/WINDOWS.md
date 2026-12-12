@@ -23,8 +23,9 @@ and run `notepad-rs.exe --setup` for the built-in Windows dialog.
 **With the setup window.** Run `notepad-rs-setup.exe` and choose **Install** or
 **Update or repair**. Setup adds a Start menu shortcut for this account.
 Select **Open notepad-rs when I finish** to launch the editor with **Finish**.
-Select **Show Windows integration options** to open the native dialog after
-installation. Neither file associations nor Windows Notepad are changed automatically.
+On the completion screen, **Choose file types** opens the Windows defaults
+page. **Windows Notepad** asks before replacing or restoring Windows Notepad.
+**Finish** leaves both settings alone and never opens a second setup window.
 
 **In the native dialog** (`notepad-rs.exe --setup`)
 

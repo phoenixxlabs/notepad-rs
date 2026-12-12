@@ -412,22 +412,29 @@ fn install(p: &Plan, said: &mut String) -> Result<(), Fail> {
     said.push_str(&format!("registered for: {}\n", if p.all { "all users" } else { "this user" }));
 
     if p.system {
-        // every program that starts notepad.exe gets this one (first: it is the part that can be refused)
-        redirect(p, true)?;
-        // and `notepad` in Win+R, keeping what it was
-        let (paths, kept) = (format!("{APP_PATHS}notepad.exe"), format!("Software\\{}\\AppPathsBackup", p.name));
-        if s.get(&kept, "Default").is_none()
-            && let Some(old) = s.get(&paths, "").filter(|old| !points_at(old, &exe))
-        {
-            s.text(&kept, "Default", &old)?;
-            if let Some(dir) = s.get(&paths, "Path") {
-                s.text(&kept, "Path", &dir)?;
-            }
-        }
-        s.text(&paths, "", &show(&exe))?;
-        s.text(&paths, "Path", &show(&p.dir))?;
-        said.push_str("system Notepad: yes\n");
+        replace_notepad(p, said)?;
     }
+    Ok(())
+}
+
+fn replace_notepad(p: &Plan, said: &mut String) -> Result<(), Fail> {
+    let exe = p.exe();
+    let s = &p.scope;
+    // every program that starts notepad.exe gets this one (first: it is the part that can be refused)
+    redirect(p, true)?;
+    // and `notepad` in Win+R, keeping what it was
+    let (paths, kept) = (format!("{APP_PATHS}notepad.exe"), format!("Software\\{}\\AppPathsBackup", p.name));
+    if s.get(&kept, "Default").is_none()
+        && let Some(old) = s.get(&paths, "").filter(|old| !points_at(old, &exe))
+    {
+        s.text(&kept, "Default", &old)?;
+        if let Some(dir) = s.get(&paths, "Path") {
+            s.text(&kept, "Path", &dir)?;
+        }
+    }
+    s.text(&paths, "", &show(&exe))?;
+    s.text(&paths, "Path", &show(&p.dir))?;
+    said.push_str("system Notepad: yes\n");
     Ok(())
 }
 
@@ -608,6 +615,44 @@ fn default_apps(p: &Plan) -> bool {
     unsafe { ShellExecuteW(null_mut(), w("open").as_ptr(), link.as_ptr(), null(), null(), SW_SHOWNORMAL) as usize > 32 }
 }
 
+/// Optional actions from the standalone installer's completion screen.
+/// Neither action should re-enter installation or open the maintenance window.
+fn integration(types: bool) -> i32 {
+    let Ok(p) = plan(false, false, false) else { return FAILED };
+    if installed(&p).is_none() {
+        return FAILED;
+    }
+    if types {
+        if !default_apps(&p) {
+            msgbox(
+                null_mut(),
+                "Right-click a text file, then Open with > Choose another app > Notepad (Rust) > Always.",
+                MB_ICONINFORMATION,
+            );
+        }
+        return DONE;
+    }
+    let restore = replaced(&p);
+    let question = if restore {
+        "Restore Windows Notepad for Win+R and programs that start notepad.exe?"
+    } else {
+        "Use notepad-rs instead of Windows Notepad for Win+R and programs that start notepad.exe? This affects all users."
+    };
+    if msgbox(null_mut(), question, MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) != IDYES {
+        return DONE;
+    }
+    let mut log = String::new();
+    let result = if restore { give_back(&p, &mut log) } else { replace_notepad(&p, &mut log) };
+    match result {
+        Ok(()) => DONE,
+        Err(Fail::Declined) => DONE,
+        Err(_) => {
+            msgbox(null_mut(), "Could not change the Windows Notepad setting. Check administrator access.", MB_ICONWARNING);
+            FAILED
+        }
+    }
+}
+
 // ---- the setup window ------------------------------------------------------------------------------------
 
 const S_INSTALL: i32 = 101;
@@ -778,6 +823,8 @@ pub fn run() -> Option<i32> {
         Some("--install") => false,
         Some("--uninstall") => true,
         Some("--setup") => return Some(setup()),
+        Some("--default-apps") => return Some(integration(true)),
+        Some("--windows-notepad") => return Some(integration(false)),
         Some("--redirect") => {
             return Some(match (args.get(1).map(String::as_str), args.get(2)) {
                 (Some(way @ ("on" | "off")), Some(exe)) => redirect_only(way == "on", exe),
