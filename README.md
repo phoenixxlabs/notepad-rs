@@ -15,9 +15,12 @@
   <a href="CHANGELOG.md">What’s new</a>
 </p>
 
-I wanted somewhere to jot down a thought, close the window and come back to it tomorrow.
-I also wanted to open a log a gigabyte long without loading the whole thing into memory.
-That’s why I built **notepad-rs**.
+I had 27 notes open in Windows Notepad and noticed it was using about 150 MB of RAM.
+That seemed like an absurd amount of memory for a few notes.
+
+That's why I built **notepad-rs**. I wanted to jot something down, close the window
+and find it right where I left it the next morning. I also wanted to open a 1 GB log
+without loading the whole file into memory.
 
 <p align="center">
   <img src="docs/images/html-preview.png" alt="Editing bakery.html with the rendered menu and opening hours beside the source" width="960">
