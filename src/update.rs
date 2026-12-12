@@ -13,7 +13,7 @@ use windows_sys::core::{BOOL, PCWSTR};
 pub const WM_UPDATE: u32 = WM_APP + 0x51;
 const HOST: &str = "cdn.phoenixxlabs.com";
 const PATH: &str = "/notepad-rs/latest.json";
-const RELEASES: &str = "https://github.com/phoenixxlabs/rust-notepad/releases/latest";
+const RELEASES: &str = "https://github.com/phoenixxlabs/notepad-rs/releases/latest";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 enum Feed {

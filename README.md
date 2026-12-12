@@ -51,14 +51,14 @@ Device licences are a one-off purchase. Site licences renew yearly.
 The x64 build targets Windows 7 SP1, 8, 8.1, 10 and 11. The latest tests ran on
 Windows 11. [Check the differences on older versions](docs/WINDOWS.md#windows-compatibility).
 
-- **Install or update** — [Download the beta.5 installer](https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.5/notepad-rs-setup.exe) and choose **Install** or **Update**.
+- **Install or update** — Download `notepad-rs-setup.exe` from [Releases](https://github.com/phoenixxlabs/notepad-rs/releases) and choose **Install** or **Update**.
   Replacing Windows Notepad is a separate choice.
 - **Run it from a folder** — Launch `notepad-rs.exe`. For a [portable copy](docs/WINDOWS.md#portable-mode),
   create an empty `notepad-rs.portable` file beside it before the first launch.
 - **Build it yourself** — On Windows with Rust and MSVC, run `cargo build --locked --release`.
   See [development setup](CONTRIBUTING.md#development-setup) or [build the installer](docs/RELEASE.md).
 
-[Project page](https://phoenixxlabs.com/notepad) · [GitHub releases](https://github.com/phoenixxlabs/rust-notepad/releases) · [Installation and deployment](docs/WINDOWS.md)
+[Project page](https://phoenixxlabs.com/notepad) · [GitHub releases](https://github.com/phoenixxlabs/notepad-rs/releases) · [Installation and deployment](docs/WINDOWS.md)
 
 ## A few things to try
 

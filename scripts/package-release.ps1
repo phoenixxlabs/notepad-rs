@@ -29,7 +29,7 @@ try {
         $file = Get-Item -LiteralPath (Join-Path $root $name)
         if ($name -in 'docs/ARCHITECTURE.md','docs/WINDOWS.md') {
             $body = [IO.File]::ReadAllText($file.FullName)
-            $body = $body.Replace('](../src/', "](https://github.com/phoenixxlabs/rust-notepad/blob/$Tag/src/")
+            $body = $body.Replace('](../src/', "](https://github.com/phoenixxlabs/notepad-rs/blob/$Tag/src/")
             $body = $body.Replace('](../scripts/replace-notepad.ps1)', '](../replace-notepad.ps1)')
             $writer = [IO.StreamWriter]::new($archive.CreateEntry($name).Open(), [Text.UTF8Encoding]::new($false))
             try { $writer.Write($body) } finally { $writer.Dispose() }

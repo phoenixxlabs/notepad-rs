@@ -25,8 +25,8 @@ the Windows SDK. Tree-sitter needs the C compiler. The build script
 generates the icon and manifest resources.
 
 ```powershell
-git clone https://github.com/phoenixxlabs/rust-notepad.git
-cd rust-notepad
+git clone https://github.com/phoenixxlabs/notepad-rs.git
+cd notepad-rs
 rustup toolchain install stable --target x86_64-pc-windows-msvc
 cargo build --locked --release
 cargo test --locked --release

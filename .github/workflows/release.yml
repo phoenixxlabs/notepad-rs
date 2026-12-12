@@ -12,17 +12,29 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Verify tagged main
+        shell: pwsh
+        run: |
+          $tip = git ls-remote --refs origin refs/heads/main
+          if ($LASTEXITCODE -or ($tip -split '\s+')[0] -cne $env:GITHUB_SHA) { throw 'Tag must point at current main' }
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rust-src
       - name: Build
+        env:
+          CARGO_NET_RETRY: 4
         run: ./scripts/make-setup.ps1
       - name: Package
         shell: pwsh
         run: ./scripts/package-release.ps1 -Tag $env:GITHUB_REF_NAME
       - uses: softprops/action-gh-release@v3
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          overwrite_files: false
+          fail_on_unmatched_files: true
           files: |
+            dist/notepad-rs-setup.exe
+            dist/latest.json
             dist/notepad-rs-${{ github.ref_name }}-x64.zip
             dist/notepad-rs-${{ github.ref_name }}-x64.zip.sha256
           generate_release_notes: true

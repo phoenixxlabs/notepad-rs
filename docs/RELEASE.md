@@ -58,22 +58,47 @@ buffers keep up to 64 KiB so the first edits can avoid copying the file.
 
 ## Publishing a manual update
 
-Run `scripts/make-setup.ps1` to prepare `dist/notepad-rs-setup.exe` and
-`dist/latest.json` locally. The manifest uses the built executable's
-`Cargo.toml` version. Bump it for each new release. Publish the installer
-first at the manifest's versioned URL, then publish the UTF-8 JSON at
-`https://cdn.phoenixxlabs.com/notepad-rs/latest.json`. The script stages the exact
-public directory structure in `dist/cdn/notepad-rs/` without uploading it.
+Use a new version in `Cargo.toml` and `Cargo.lock` for every release. Merge the
+change through a pull request and wait for CI on `main`. From a clean Windows
+checkout with Git, Cargo and GitHub CLI signed in, run the readiness check,
+then publish explicitly.
+
+```powershell
+git switch main
+git pull --ff-only
+.\scripts\publish-release.ps1
+.\scripts\publish-release.ps1 -Publish
+```
+
+The command tags the exact tested commit. GitHub Actions builds the x64
+installer, matching JSON, portable ZIP and ZIP checksum. A version containing
+a hyphen becomes a GitHub prerelease. The manual update feed offers that
+version to **everyone** who checks for updates, including users on stable builds.
+
+The command downloads the installer and JSON and checks both against GitHub's
+SHA-256 digests. It invokes a private deployment script on the maintainer's
+machine at `%LOCALAPPDATA%\notepad-rs\release\publish-cdn.ps1`, or the path
+passed to `-Publisher`. The script receives `-Directory`, `-Version` and
+`-Sha256`. Keep deployment configuration outside this repository. The publisher
+must verify the versioned download first, update the two manifests last,
+roll back on verification failure, and throw on error. The release command
+checks both public feeds and downloads the installer again before reporting success.
+
+If deployment fails after publication, rerun the command on the same commit.
+It reuses the existing release. Never move a published tag or replace its
+installer. For local packaging without uploading, use the build instructions above.
+
+The installer generates the matching manifest, for example
 
 ```json
 {"version":"0.3.1-beta.7","url":"https://cdn.phoenixxlabs.com/notepad-rs/0.3.1-beta.7/notepad-rs-setup.exe","notes":""}
 ```
 
-Only **File → Check for Updates** starts the networking helper. It expects
+Only **File â†’ Check for Updates** starts the networking helper. It expects
 HTTP 200 directly, without redirects, and at most 64 KiB. Only an HTTP 404
 from the CDN triggers a single fallback to `https://phoenixxlabs.com/latest.json`.
 A newer semantic version prompts before opening the download in the browser.
 Download URLs must be under `https://cdn.phoenixxlabs.com/notepad-rs/` and
 contain plain path segments. The fallback also accepts the exact project
-release page `https://github.com/phoenixxlabs/rust-notepad/releases/latest`.
+release page `https://github.com/phoenixxlabs/notepad-rs/releases/latest`.
 Release notes are optional. The user runs setup manually.
