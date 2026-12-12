@@ -1,6 +1,6 @@
 [package]
 name = "notepad-rs"
-version = "0.3.1-beta.7"
+version = "0.3.1-beta.8"
 edition = "2024"
 rust-version = "1.88"
 description = "A featherweight, modern Notepad for Windows written in Rust and raw Win32: tabs, sessions, version history and colour emoji in a few megabytes of RAM."

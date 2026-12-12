@@ -17,8 +17,7 @@ function Add-ReleaseEntry([string]$Source, [string]$Name) {
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $Source, $Name)
 }
 try {
-    # Setup and the editor are identical. The filename selects the launch mode.
-    Add-ReleaseEntry (Join-Path $dist 'notepad-rs-setup.exe') 'notepad-rs.exe'
+    Add-ReleaseEntry (Join-Path $dist 'notepad-rs.exe') 'notepad-rs.exe'
     foreach ($name in 'README.md','LICENSE','COMMERCIAL-LICENSE.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md') {
         Add-ReleaseEntry (Join-Path $root $name) $name
     }

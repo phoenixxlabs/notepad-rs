@@ -51,7 +51,7 @@ Device licences are a one-off purchase. Site licences renew yearly.
 The x64 build targets Windows 7 SP1, 8, 8.1, 10 and 11. The latest tests ran on
 Windows 11. [Check the differences on older versions](docs/WINDOWS.md#windows-compatibility).
 
-- **Install or update** — Download `notepad-rs-setup.exe` from [Releases](https://github.com/phoenixxlabs/notepad-rs/releases) and choose **Install** or **Update**.
+- **Install or update** — Download `notepad-rs-setup.exe` from [Releases](https://github.com/phoenixxlabs/notepad-rs/releases) and choose **Install** or **Update or repair**.
   Replacing Windows Notepad is a separate choice.
 - **Run it from a folder** — Launch `notepad-rs.exe`. For a [portable copy](docs/WINDOWS.md#portable-mode),
   create an empty `notepad-rs.portable` file beside it before the first launch.

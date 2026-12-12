@@ -1,7 +1,4 @@
-# Make dist\notepad-rs-setup.exe from the release build.
-#
-# The setup program is notepad-rs itself: a copy with "setup" in its name opens the setup window
-# (Install, Replace Windows Notepad, Uninstall) instead of the editor. Nothing is packed or added.
+# Build the standalone Windows installer with the native editor embedded.
 param([switch]$NoBuild)
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
@@ -14,11 +11,6 @@ if (-not (Test-Path $exe)) { throw "there is no $exe" }
 $dist = Join-Path $repo "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 $setup = Join-Path $dist "notepad-rs-setup.exe"
-Copy-Item -Force $exe $setup
-$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
-"{0}  ({1:N0} bytes)" -f $setup, (Get-Item $setup).Length
-"sha256 $hash"
-
 # Generate the manual update feed from this binary's embedded version.
 $manifest = (& $exe --helper update-manifest | Out-String).Trim()
 $release = $manifest | ConvertFrom-Json
@@ -27,6 +19,31 @@ if ($LASTEXITCODE -ne 0 -or $version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0
     $release.url -cne "https://cdn.phoenixxlabs.com/notepad-rs/$version/notepad-rs-setup.exe") {
     throw "The update manifest does not match the CDN layout"
 }
+$net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$src = Join-Path $repo 'installer'
+$icon = Get-ChildItem (Join-Path (Split-Path $exe) 'build') -Filter notepad.ico -File -Recurse |
+    Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+if (!$icon) { throw 'Rebuild the editor to generate notepad.ico.' }
+$versionSource = Join-Path $dist 'SetupVersion.cs'
+@"
+[assembly: System.Reflection.AssemblyVersion("$($version.Split('-')[0].Split('+')[0]).0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("$version")]
+"@ | Set-Content -LiteralPath $versionSource -Encoding ascii
+$opts = @('/nologo','/target:winexe','/platform:x64','/optimize+','/utf8output',
+    "/out:$setup","/win32icon:$($icon.FullName)","/resource:$($icon.FullName),notepad.ico",
+    "/resource:$src\Setup.xaml,Setup.xaml","/resource:$exe,notepad-rs.exe",
+    "/resource:$repo\LICENSE,LICENSE","/resource:$repo\COMMERCIAL-LICENSE.md,COMMERCIAL-LICENSE.md",
+    "/win32manifest:$repo\notepad.manifest",'/r:System.Xaml.dll')
+foreach ($lib in 'WindowsBase','PresentationCore','PresentationFramework') {
+    $opts += "/r:$net\WPF\$lib.dll"
+}
+& "$net\csc.exe" @opts "$src\Setup.cs" "$src\Install.cs" $versionSource
+if ($LASTEXITCODE) { throw 'Installer build failed.' }
+$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+"{0}  ({1:N0} bytes)" -f $setup, (Get-Item $setup).Length
+"sha256 $hash"
+Copy-Item -LiteralPath $exe -Destination (Join-Path $dist 'notepad-rs.exe') -Force
+
 $feed = Join-Path $dist "latest.json"
 [IO.File]::WriteAllText($feed, $manifest, [Text.UTF8Encoding]::new($false))
 "Local manifest: $feed"
