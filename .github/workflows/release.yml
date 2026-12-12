@@ -1,63 +1,80 @@
 name: Release
 
 on:
-  workflow_dispatch:
-
-concurrency:
-  group: publish-notepad
-  cancel-in-progress: false
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_sha == github.sha
+    concurrency:
+      group: publish-notepad
+      cancel-in-progress: false
+    permissions:
+      contents: write
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Require successful push CI for this commit
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Check whether this version needs a release
+        id: version
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          $repo = $env:GITHUB_REPOSITORY
-          $sha = $env:GITHUB_SHA
-          $ci = gh api "repos/$repo/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha" | ConvertFrom-Json
-          $run = $ci.workflow_runs | Select-Object -First 1
-          if ($LASTEXITCODE -or $run.head_sha -cne $sha -or $run.conclusion -ne 'success') {
-            throw 'Wait for CI to pass on the current main commit.'
+          $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+          $version = ($metadata.packages | Where-Object name -eq 'notepad-rs').version
+          if ($LASTEXITCODE -or $version -cnotmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw 'Expected one valid notepad-rs version.'
           }
+          $tag = "v$version"
+          $refs = git ls-remote --refs origin refs/heads/main "refs/tags/$tag"
+          if ($LASTEXITCODE -or !$refs) { throw 'Cannot read main and release tags.' }
+          if (@($refs).Count -ne 1 -or ($refs -split '\s+')[0] -cne $env:GITHUB_SHA) {
+            "Skipping $tag because the version is already tagged or main has advanced." >> $env:GITHUB_STEP_SUMMARY
+            return
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
       - uses: dtolnay/rust-toolchain@nightly
+        if: steps.version.outputs.tag
         with:
           components: rust-src
       - name: Build
+        if: steps.version.outputs.tag
         env:
           CARGO_NET_RETRY: 4
         run: ./scripts/make-setup.ps1
-      - name: Package the exact version and check main again
-        id: package
+      - name: Package the tested commit and check main again
+        if: steps.version.outputs.tag
         shell: pwsh
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          $version = (Get-Content dist/latest.json -Raw | ConvertFrom-Json).version
-          $tag = "v$version"
-          ./scripts/package-release.ps1 -Tag $tag
-          $refs = git ls-remote --refs origin refs/heads/main "refs/tags/$tag"
+          ./scripts/package-release.ps1 -Tag $env:TAG
+          $refs = git ls-remote --refs origin refs/heads/main "refs/tags/$env:TAG"
           if ($LASTEXITCODE -or @($refs).Count -ne 1 -or ($refs -split '\s+')[0] -cne $env:GITHUB_SHA) {
             throw 'The version is already tagged or main has changed.'
           }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
       - uses: softprops/action-gh-release@v3
+        if: steps.version.outputs.tag
         with:
-          tag_name: ${{ steps.package.outputs.tag }}
+          tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          prerelease: ${{ contains(steps.package.outputs.tag, '-') }}
+          prerelease: ${{ contains(steps.version.outputs.tag, '-') }}
           overwrite_files: false
           fail_on_unmatched_files: true
           files: |
             dist/notepad-rs-setup.exe
             dist/latest.json
-            dist/notepad-rs-${{ steps.package.outputs.tag }}-x64.zip
-            dist/notepad-rs-${{ steps.package.outputs.tag }}-x64.zip.sha256
+            dist/notepad-rs-${{ steps.version.outputs.tag }}-x64.zip
+            dist/notepad-rs-${{ steps.version.outputs.tag }}-x64.zip.sha256
           generate_release_notes: true
