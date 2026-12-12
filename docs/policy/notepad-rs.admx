@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Group Policy template for notepad-rs. Copy this file to PolicyDefinitions and
+     en-US\notepad-rs.adml to PolicyDefinitions\en-US. The values are read when notepad-rs starts. -->
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="notepadrs" namespace="PhoenixxLabs.Policies.NotepadRs" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_NotepadRs" displayName="$(string.SUPPORTED_NotepadRs)" />
+    </definitions>
+  </supportedOn>
+  <categories>
+    <category name="PhoenixxLabs" displayName="$(string.PhoenixxLabs)" />
+    <category name="NotepadRs" displayName="$(string.NotepadRs)">
+      <parentCategory ref="PhoenixxLabs" />
+    </category>
+  </categories>
+  <policies>
+    <policy name="DisableUpdateCheck" class="Both" displayName="$(string.DisableUpdateCheck)" explainText="$(string.DisableUpdateCheck_Help)" key="Software\Policies\PhoenixxLabs\notepad-rs" valueName="DisableUpdateCheck">
+      <parentCategory ref="NotepadRs" />
+      <supportedOn ref="SUPPORTED_NotepadRs" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableVersionHistory" class="Both" displayName="$(string.DisableVersionHistory)" explainText="$(string.DisableVersionHistory_Help)" key="Software\Policies\PhoenixxLabs\notepad-rs" valueName="DisableVersionHistory">
+      <parentCategory ref="NotepadRs" />
+      <supportedOn ref="SUPPORTED_NotepadRs" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableJumpList" class="Both" displayName="$(string.DisableJumpList)" explainText="$(string.DisableJumpList_Help)" key="Software\Policies\PhoenixxLabs\notepad-rs" valueName="DisableJumpList">
+      <parentCategory ref="NotepadRs" />
+      <supportedOn ref="SUPPORTED_NotepadRs" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisablePrinting" class="Both" displayName="$(string.DisablePrinting)" explainText="$(string.DisablePrinting_Help)" key="Software\Policies\PhoenixxLabs\notepad-rs" valueName="DisablePrinting">
+      <parentCategory ref="NotepadRs" />
+      <supportedOn ref="SUPPORTED_NotepadRs" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+  </policies>
+</policyDefinitions>

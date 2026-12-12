@@ -1,0 +1,20 @@
+target/
+migration-backup/
+README-preview.png
+dist/
+
+# Local credentials, signing material and editor recovery data
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.nrs
+*.nri
+*.nrj
+*.dmp
+
+# Local development instructions and logs
+/AGENTS.md
+*.jsonl

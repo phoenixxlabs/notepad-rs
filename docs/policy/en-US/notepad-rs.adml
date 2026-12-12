@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>notepad-rs</displayName>
+  <description>Policies for notepad-rs</description>
+  <resources>
+    <stringTable>
+      <string id="PhoenixxLabs">PhoenixxLabs</string>
+      <string id="NotepadRs">notepad-rs</string>
+      <string id="SUPPORTED_NotepadRs">notepad-rs after version 0.3.0</string>
+      <string id="DisableUpdateCheck">Switch off the update check</string>
+      <string id="DisableUpdateCheck_Help">Enabled: File &gt; Check for updates is switched off. That check is the only time notepad-rs connects to the network, so with this policy it makes no network connection at all.
+
+Disabled or not configured: people can check for updates when they choose to. Nothing is ever checked in the background or installed automatically.</string>
+      <string id="DisableVersionHistory">Switch off version history</string>
+      <string id="DisableVersionHistory_Help">Enabled: notepad-rs writes no versions of notes to the history folder, and the Version history window does not open. This includes the copy that is normally kept when another program changes a file that has unsaved edits in notepad-rs, and the copy kept before a file is reloaded from disk. Versions that were written earlier are left where they are.
+
+Disabled or not configured: a version of each note is kept when it is saved, when it is closed and every few minutes while it is edited.</string>
+      <string id="DisableJumpList">Keep recent files out of the taskbar jump list</string>
+      <string id="DisableJumpList_Help">Enabled: notepad-rs does not put the files opened last in the jump list of its taskbar button.
+
+Disabled or not configured: the ten files opened last are listed there, with New window.</string>
+      <string id="DisablePrinting">Switch off printing</string>
+      <string id="DisablePrinting_Help">Enabled: File &gt; Print and File &gt; Page setup are switched off.
+
+Disabled or not configured: notes can be printed.</string>
+    </stringTable>
+  </resources>
+</policyDefinitionResources>

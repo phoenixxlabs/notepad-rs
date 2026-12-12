@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't attach session or history files**: they contain the text of your notes.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a new tab
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: notepad-rs version / commit
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2 (build 26100)
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [Light, Dark, System]
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash log
+      description: Run with `NOTEPAD_RS_DEBUG=1` and paste `%LOCALAPPDATA%\notepad-rs\crash.log` if it crashed.
+      render: text

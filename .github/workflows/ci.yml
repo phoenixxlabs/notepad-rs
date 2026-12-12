@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build, lint and test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets --release -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --release
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - name: Check dependency notices
+        shell: pwsh
+        run: ./scripts/update-notices.ps1 -Check
+
+      - name: Report binary size
+        shell: pwsh
+        run: |
+          $f = Get-Item target/release/notepad-rs.exe
+          "notepad-rs.exe: {0:N0} bytes" -f $f.Length >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notepad-rs-${{ github.sha }}
+          path: target/release/notepad-rs.exe
+          if-no-files-found: error
+
+  msrv:
+    name: Minimum supported Rust (1.88)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked --release
