@@ -1,6 +1,7 @@
 //! One short-lived parser per settled Java revision. Read the EDIT's UTF-16
 //! buffer in place. The syntax tree and all scope information die on return.
 use super::{BUILTINS, Error, UNRESOLVED, code, syntax};
+use std::ops::ControlFlow;
 use std::time::{Duration, Instant};
 use tree_sitter::{Node, ParseOptions, Parser};
 
@@ -183,7 +184,9 @@ fn parse(s: &[u16], started: Instant) -> Option<tree_sitter::Tree> {
     if parser.set_language(&tree_sitter_java::LANGUAGE.into()).is_err() {
         return None;
     }
-    let mut cancel = |_: &tree_sitter::ParseState| started.elapsed() >= BUDGET;
+    let mut cancel = |_: &tree_sitter::ParseState| {
+        if started.elapsed() >= BUDGET { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+    };
     let options = ParseOptions::new().progress_callback(&mut cancel);
     parser.parse_utf16_le_with_options(&mut |i, _| s.get(i..).unwrap_or_default(), None, Some(options))
 }
