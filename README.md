@@ -67,6 +67,17 @@ It comes back on the next launch. Closed the tab instead? Press `Ctrl+Shift+T`.
 Use `Ctrl+Shift+H` to compare older versions. Recovery copies live on your computer.
 Press `Ctrl+S` to write your changes to the file itself.
 
+| Open notes in dark mode | Searching in light mode |
+| --- | --- |
+| [![Five open notes with a weekend checklist in the sidebar](docs/images/home-dark.png)](docs/images/home-dark.png) | [![The same checklist in light mode with four search matches](docs/images/editor-light.png)](docs/images/editor-light.png) |
+
+<details>
+<summary>See version history for the same note</summary>
+
+[![Version history with the current note, its last closed copy and its first version](docs/images/version-history.png)](docs/images/version-history.png)
+
+</details>
+
 **Find a line in a large log.** Files from 1 MiB open in sections of about 256 KiB.
 Use `F3` and `Shift+F3` to search across a saved file. [Large-file editing](docs/GUIDE.md#editing-large-files)
 explains which patterns work across sections and when Replace All writes directly to disk.
