@@ -882,7 +882,7 @@ fn load_settings() {
     }
     a.packages = reg_dword("PackageSuggestions") != Some(0);
     a.inline_checks = reg_dword("InlineChecks") != Some(0);
-    if let Some(v) = reg_dword("WordWrap") {
+    if let Some(v) = reg_dword("Wrap") {
         a.wrap = v != 0;
     }
     if let Some(v) = reg_dword("FormatOnOpen") {
@@ -934,7 +934,7 @@ fn save_settings() {
     dw("Weight", a.weight as u32);
     dw("Italic", a.italic as u32);
     dw("CharSet", a.charset as u32);
-    dw("WordWrap", a.wrap as u32);
+    dw("Wrap", a.wrap as u32);
     dw("PackageSuggestions", a.packages as u32);
     dw("InlineChecks", a.inline_checks as u32);
     dw("FormatOnOpen", a.fmt_open as u32);
@@ -4987,7 +4987,7 @@ fn main() {
             weight: 400,
             italic: 0,
             charset: 1,
-            wrap: false,
+            wrap: true,
             packages: true,
             inline_checks: true,
             fmt_open: true,

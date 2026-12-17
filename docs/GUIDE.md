@@ -28,7 +28,7 @@
 - **Line numbers**, **bookmarks** (`Ctrl+F2` marks a line, `F2` / `Shift+F2` go to the next and the
   previous; they move with their lines and are kept in the session) and **visible whitespace**
   (a dot for a space, an arrow for a tab, a mark where a line ends)
-- Word wrap, zoom (`Ctrl` + wheel), go to line, time/date stamp. With word wrap on, line numbers,
+- Word wrap (on by default), zoom (`Ctrl` + wheel), go to line, time/date stamp. With word wrap on, line numbers,
   *Ln* in the status bar and *Go to line* still count real lines, not rows
 - The status bar counts what is selected: characters, words and lines
 - **Read-only** for a tab (*File → Read-only*), remembered with the session
