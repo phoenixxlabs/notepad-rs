@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Word wrap is now on by default, so long lines stay within the window.
+  It applies to existing installs too. Turn it off under Format → Word wrap.
+
 ## [0.3.1-beta.9] - 2026-12-12
 
 ### Fixed

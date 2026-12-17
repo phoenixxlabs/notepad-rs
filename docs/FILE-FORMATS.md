@@ -60,7 +60,7 @@ open.
 | Value | Type | Meaning |
 | --- | --- | --- |
 | `FaceName`, `PointSize10`, `Weight`, `Italic`, `CharSet` | SZ, DWORD | The editor's font |
-| `WordWrap`, `StatusBar`, `LineNumbers`, `Whitespace`, `OnTop`, `FormatOnOpen` | DWORD | The switches of the Format and View menus |
+| `Wrap`, `StatusBar`, `LineNumbers`, `Whitespace`, `OnTop`, `FormatOnOpen` | DWORD | The switches of the Format and View menus |
 | `Theme` | DWORD | 0 follow Windows, 1 light, 2 dark |
 | `FindFlags` | DWORD | Bit 0 match case, bit 1 whole word, bit 4 regular expression |
 | `Placement` | BINARY | `WINDOWPLACEMENT` of the main window |
